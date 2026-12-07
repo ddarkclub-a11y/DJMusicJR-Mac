@@ -12,7 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mac:
-    runs-on: macos-15
+    # Mac Intel de GitHub: los de chip Apple suelen estar llenos. Desde aqui se construyen los dos instaladores.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +29,7 @@ jobs:
       - name: Construir los instaladores (chip Apple e Intel)
         run: npx electron-builder --mac dmg --arm64 --x64 --publish never
       - name: Probar que la app construida se abre en un Mac
-        run: RJDJ_PRUEBA=1 RJDJ_FOTO=foto.png "dist/mac-arm64/DJ Music JR.app/Contents/MacOS/DJ Music JR"
+        run: RJDJ_PRUEBA=1 RJDJ_FOTO=foto.png "dist/mac/DJ Music JR.app/Contents/MacOS/DJ Music JR"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
