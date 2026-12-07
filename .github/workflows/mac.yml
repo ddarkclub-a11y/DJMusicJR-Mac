@@ -1,0 +1,46 @@
+# Construye el instalador de DJ Music JR para Mac en un Mac de GitHub (gratis) y lo deja en "Releases".
+# Se lanza solo al subir cambios y también a mano (pestaña Actions > Instalador para Mac > Run workflow).
+name: Instalador para Mac
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: mac
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Electron
+        run: |
+          npm install --no-audit --no-fund
+          node node_modules/electron/install.js
+      - name: Bajar la app de la web (solo si la firma del autor es buena)
+        run: node bajar_app.js
+      - name: Construir los instaladores (chip Apple e Intel)
+        run: npx electron-builder --mac dmg --arm64 --x64 --publish never
+      - name: Probar que la app construida se abre en un Mac
+        run: RJDJ_PRUEBA=1 RJDJ_FOTO=foto.png "dist/mac-arm64/DJ Music JR.app/Contents/MacOS/DJ Music JR"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foto-de-la-prueba
+          path: foto.png
+          if-no-files-found: ignore
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat web/version.txt)
+          NOTAS="DJ Music JR para Mac (beta $V). Gratis. Descarga DJMusicJR-Mac-arm64.dmg si tu Mac tiene chip Apple (M1, M2, M3, M4...) o DJMusicJR-Mac-x64.dmg si es un Mac con Intel. La primera vez: abre el .dmg, arrastra DJ Music JR a Aplicaciones y ábrelo; si macOS avisa de que no puede comprobar al desarrollador, ve a Ajustes del Sistema > Privacidad y seguridad > Abrir igualmente. Después se actualiza solo."
+          gh release view mac >/dev/null 2>&1 || gh release create mac --title "DJ Music JR para Mac" --notes "$NOTAS"
+          gh release edit mac --notes "$NOTAS"
+          gh release upload mac dist/DJMusicJR-Mac-arm64.dmg dist/DJMusicJR-Mac-x64.dmg --clobber

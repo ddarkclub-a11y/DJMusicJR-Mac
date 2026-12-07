@@ -1,0 +1,45 @@
+{
+  "name": "djmusicjr-mac",
+  "productName": "DJ Music JR",
+  "version": "1.0.0",
+  "description": "DJ Music JR para Mac",
+  "main": "main.js",
+  "private": true,
+  "author": "DJ Music JR",
+  "scripts": {
+    "app": "node bajar_app.js",
+    "abrir": "electron .",
+    "dmg": "electron-builder --mac dmg --arm64 --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.workers.rjdj.mac",
+    "productName": "DJ Music JR",
+    "copyright": "DJ Music JR",
+    "files": ["main.js", "comun.js", "web/**/*", "package.json"],
+    "asar": false,
+    "afterPack": "./firmar_adhoc.js",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "DJMusicJR-Mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "DJ Music JR usa el micrófono para grabar tus propios sonidos en los pads.",
+        "NSBluetoothAlwaysUsageDescription": "DJ Music JR usa el Bluetooth para conectar el láser de luces.",
+        "NSBluetoothPeripheralUsageDescription": "DJ Music JR usa el Bluetooth para conectar el láser de luces.",
+        "LSApplicationCategoryType": "public.app-category.music"
+      }
+    },
+    "dmg": {
+      "title": "DJ Music JR",
+      "artifactName": "DJMusicJR-Mac-${arch}.${ext}"
+    }
+  }
+}
